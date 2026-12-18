@@ -1,0 +1,44 @@
+Kafka outbox flow
+
+Kafka is disabled by default through app.kafka.enabled=false. Service creation still
+commits normally while Kafka is unavailable. Kafka-related configuration is external
+and uses the following environment variables:
+
+- KAFKA_ENABLED=false
+- KAFKA_BOOTSTRAP_SERVERS=localhost:9092
+- KAFKA_SERVICE_TOPIC=service-created
+- KAFKA_OUTBOX_POLL_INTERVAL_MS=1000
+- KAFKA_OUTBOX_BATCH_SIZE=20
+- KAFKA_TOPIC_PARTITIONS=1
+- KAFKA_TOPIC_REPLICAS=1
+- KAFKA_VISIBILITY_BATCH_SIZE=50
+
+HTTP create flow:
+
+1. PlatformController receives CreateServiceRequest.
+2. CreateServiceService saves CreateServiceEntity.
+3. The same transaction saves a ServiceEventOutbox row with a JSON ServiceEvent.
+4. ServiceEventOutboxDispatcher polls bounded unpublished rows only when Kafka is enabled.
+5. ServiceEventPublisher sends the event with the service UUID as the Kafka key.
+6. publishedAt is updated only after Kafka acknowledgement.
+7. Messages remain available for a future Kafka consumer implementation.
+
+Kafka values use String keys and JSON values.
+
+The scheduled dispatcher returns immediately when app.kafka.enabled=false.
+
+KafkaTopicConfig creates the configured topic only while Kafka is enabled. Partition
+and replica values default to one. Operators may externally provision the topic if
+automatic topic creation is not permitted by the broker environment.
+
+Visibility flow:
+
+1. ServiceEventConsumer stores future-visible events in non_visible_events with
+   published=false.
+2. ServiceEventVisibilityScheduler runs every hour. The service reads up to the
+   configured batch size of unpublished records whose visibility date is due.
+3. Each record is marked published only after Kafka acknowledges its visible-events
+   send. If Kafka send fails, the error is logged and the record remains unpublished,
+   so it can be selected again during a later poll.
+
+The visibility batch size is configurable through KAFKA_VISIBILITY_BATCH_SIZE.
