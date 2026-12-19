@@ -131,48 +131,19 @@ class KafkaImplementationTests {
         NonVisibleEventEntity entity = new NonVisibleEventEntity(
                 id, eventId, "SERVICE_CREATED", serviceId, "Consultation",
                 "09:00", "17:00", "30", 2, 1, LocalDate.now(), false, Instant.now());
-        when(repository.findByPublishedFalseAndVisibleDateLessThanEqual(
+        when(repository.findByPublishedFalseAndVisibleDateLessThanEqualOrderByVisibleDateAscIdAsc(
                 any(LocalDate.class), any(Pageable.class)))
                 .thenReturn(List.of(entity));
-        CompletableFuture<SendResult<String, VisibleEvent>> pendingSend = new CompletableFuture<>();
         when(publisher.publish(any(VisibleEvent.class)))
-                .thenReturn(pendingSend);
+                .thenReturn(CompletableFuture.completedFuture(mock(SendResult.class)));
 
         ServiceEventVisibilityService service =
                 new ServiceEventVisibilityService(repository, publisher, true, 50);
         service.checkAndPublishNonVisibleEvents();
 
         assertFalse(entity.published);
-        verify(repository, never()).save(entity);
-
-        pendingSend.complete(mock(SendResult.class));
-
-        assertTrue(entity.published);
-        verify(repository).save(entity);
-    }
-
-    @SuppressWarnings("unchecked")
-    @Test
-    void visibilityServiceSchedulesRetryWhenKafkaSendFails() {
-        NonVisibleEventsRepository repository = mock(NonVisibleEventsRepository.class);
-        VisibleEventPublisher publisher = mock(VisibleEventPublisher.class);
-        NonVisibleEventEntity entity = new NonVisibleEventEntity(
-                UUID.randomUUID(), UUID.randomUUID(), "SERVICE_CREATED", UUID.randomUUID(),
-                "Consultation", "09:00", "17:00", "30", 2, 1,
-                LocalDate.now(), false, Instant.now());
-        when(repository.findByPublishedFalseAndVisibleDateLessThanEqual(
-                any(LocalDate.class), any(Pageable.class)))
-                .thenReturn(List.of(entity));
-        CompletableFuture<SendResult<String, VisibleEvent>> failed = new CompletableFuture<>();
-        failed.completeExceptionally(new RuntimeException("broker unavailable"));
-        when(publisher.publish(any(VisibleEvent.class))).thenReturn(failed);
-
-        ServiceEventVisibilityService service =
-                new ServiceEventVisibilityService(repository, publisher, true, 50);
-        service.checkAndPublishNonVisibleEvents();
-
-        assertFalse(entity.published);
-        verify(repository, never()).save(entity);
+        verify(repository).markPublished(List.of(id));
+        verify(repository, never()).save(any(NonVisibleEventEntity.class));
     }
 
     @SuppressWarnings("unchecked")
@@ -184,7 +155,7 @@ class KafkaImplementationTests {
                 UUID.randomUUID(), UUID.randomUUID(), "SERVICE_CREATED", UUID.randomUUID(),
                 "Consultation", "09:00", "17:00", "30", 2, 1,
                 LocalDate.now(), false, Instant.now());
-        when(repository.findByPublishedFalseAndVisibleDateLessThanEqual(
+        when(repository.findByPublishedFalseAndVisibleDateLessThanEqualOrderByVisibleDateAscIdAsc(
                 any(LocalDate.class), any(Pageable.class)))
                 .thenReturn(List.of(entity));
         CompletableFuture<SendResult<String, VisibleEvent>> failed = new CompletableFuture<>();
@@ -195,8 +166,8 @@ class KafkaImplementationTests {
                 new ServiceEventVisibilityService(repository, publisher, true, 50);
         service.checkAndPublishNonVisibleEvents();
 
-        assertFalse(entity.isPublished());
-        verify(repository, never()).save(entity);
+        assertFalse(entity.published);
+        verify(repository, never()).markPublished(any());
     }
 
     @Test
