@@ -40,7 +40,7 @@ public class ServiceEventConsumer {
 
     private void processEvent(ServiceEvent event) {
         LocalDate today = LocalDate.now();
-        LocalDate startDate = LocalDate.parse(event.startTime());
+        LocalDate startDate = event.startDate();
         LocalDate visibleDate = startDate.minusDays(event.serviceVisible());
         if (!visibleDate.isAfter(today)) {
             // Publish to visible-events
@@ -49,8 +49,8 @@ public class ServiceEventConsumer {
                     event.eventType(),
                     event.serviceId(),
                     event.name(),
-                    event.startTime(),
-                    event.endTime(),
+                    event.startDate(),
+                    event.endDate(),
                     event.interval(),
                     event.limitOfEachSlot(),
                     event.slotOpen(),
@@ -67,8 +67,8 @@ public class ServiceEventConsumer {
                     event.eventType(),
                     event.serviceId(),
                     event.name(),
-                    event.startTime(),
-                    event.endTime(),
+                    event.startDate(),
+                    event.endDate(),
                     event.interval(),
                     event.limitOfEachSlot(),
                     event.slotOpen(),

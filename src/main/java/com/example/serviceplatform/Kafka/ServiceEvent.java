@@ -1,6 +1,7 @@
 package com.example.serviceplatform.Kafka;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 public record ServiceEvent(
@@ -8,8 +9,8 @@ public record ServiceEvent(
         String eventType,
         UUID serviceId,
         String name,
-        String startTime,
-        String endTime,
+        LocalDate startDate,
+        LocalDate endDate,
         String interval,
         Integer limitOfEachSlot,
         Integer slotOpen,

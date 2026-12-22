@@ -1,5 +1,7 @@
 package com.example.serviceplatform.DTO.CreateService;
 
+import java.time.LocalDate;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -9,8 +11,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor 
 public class CreateServiceRequest {
     public String name;
-    public String startTime;
-    public String endTime;
+    public LocalDate startDate;
+    public LocalDate endDate;
     public String interval;
     public Integer limitOfEachSlot;
     public Integer slotOpen;

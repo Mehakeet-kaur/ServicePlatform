@@ -40,7 +40,8 @@ class KafkaImplementationTests {
 
     private ServiceEvent event(UUID eventId, UUID serviceId) {
         return new ServiceEvent(eventId, "SERVICE_CREATED", serviceId,
-                "Consultation", "09:00", "17:00", "30", 2, 1, 1, Instant.now());
+                "Consultation", LocalDate.now().plusDays(10), LocalDate.now().plusDays(20),
+                "30", 2, 1, 1, Instant.now());
     }
 
     @SuppressWarnings("unchecked")
@@ -68,12 +69,13 @@ class KafkaImplementationTests {
         KafkaTemplate<String, VisibleEvent> kafkaTemplate = mock(KafkaTemplate.class);
         SendResult<String, VisibleEvent> sendResult = mock(SendResult.class);
         UUID serviceId = UUID.randomUUID();
+        LocalDate startDate = LocalDate.now().plusDays(1);
         ServiceEvent event = new ServiceEvent(
                 UUID.randomUUID(), "SERVICE_CREATED", serviceId, "Consultation",
-                LocalDate.now().plusDays(1).toString(), "17:00", "30", 2, 1, 1, Instant.now());
+                startDate, startDate.plusDays(10), "30", 2, 1, 1, Instant.now());
         VisibleEvent visibleEvent = new VisibleEvent(
-                event.eventId(), event.eventType(), serviceId, event.name(), event.startTime(),
-                event.endTime(), event.interval(), event.limitOfEachSlot(), event.slotOpen(),
+                event.eventId(), event.eventType(), serviceId, event.name(), event.startDate(),
+                event.endDate(), event.interval(), event.limitOfEachSlot(), event.slotOpen(),
                 event.occurredAt());
         when(kafkaTemplate.send(eq("visible-events"), eq(serviceId.toString()), eq(visibleEvent)))
                 .thenReturn(CompletableFuture.completedFuture(sendResult));
@@ -94,9 +96,10 @@ class KafkaImplementationTests {
         NonVisibleEventsRepository nonVisibleEventsRepository =
                 mock(NonVisibleEventsRepository.class);
         UUID serviceId = UUID.randomUUID();
+        LocalDate startDate = LocalDate.now().plusDays(10);
         ServiceEvent event = new ServiceEvent(
                 UUID.randomUUID(), "SERVICE_CREATED", serviceId, "Consultation",
-                LocalDate.now().plusDays(10).toString(), "17:00", "30", 2, 1, 1, Instant.now());
+                startDate, startDate.plusDays(10), "30", 2, 1, 1, Instant.now());
         ServiceEventConsumer consumer =
                 new ServiceEventConsumer(publisher, nonVisibleEventsRepository);
 
@@ -108,12 +111,12 @@ class KafkaImplementationTests {
                 event.eventType(),
                 event.serviceId(),
                 event.name(),
-                event.startTime(),
-                event.endTime(),
+                event.startDate(),
+                event.endDate(),
                 event.interval(),
                 event.limitOfEachSlot(),
                 event.slotOpen(),
-                LocalDate.parse(event.startTime()).minusDays(event.serviceVisible()),
+                event.startDate().minusDays(event.serviceVisible()),
                 false,
                 event.occurredAt());
         verify(nonVisibleEventsRepository).save(expectedEntity);
@@ -130,7 +133,8 @@ class KafkaImplementationTests {
         UUID serviceId = UUID.randomUUID();
         NonVisibleEventEntity entity = new NonVisibleEventEntity(
                 id, eventId, "SERVICE_CREATED", serviceId, "Consultation",
-                "09:00", "17:00", "30", 2, 1, LocalDate.now(), false, Instant.now());
+                LocalDate.now(), LocalDate.now().plusDays(10), "30", 2, 1,
+                LocalDate.now(), false, Instant.now());
         when(repository.findByPublishedFalseAndVisibleDateLessThanEqualOrderByVisibleDateAscIdAsc(
                 any(LocalDate.class), any(Pageable.class)))
                 .thenReturn(List.of(entity));
@@ -153,7 +157,7 @@ class KafkaImplementationTests {
         VisibleEventPublisher publisher = mock(VisibleEventPublisher.class);
         NonVisibleEventEntity entity = new NonVisibleEventEntity(
                 UUID.randomUUID(), UUID.randomUUID(), "SERVICE_CREATED", UUID.randomUUID(),
-                "Consultation", "09:00", "17:00", "30", 2, 1,
+                "Consultation", LocalDate.now(), LocalDate.now().plusDays(10), "30", 2, 1,
                 LocalDate.now(), false, Instant.now());
         when(repository.findByPublishedFalseAndVisibleDateLessThanEqualOrderByVisibleDateAscIdAsc(
                 any(LocalDate.class), any(Pageable.class)))

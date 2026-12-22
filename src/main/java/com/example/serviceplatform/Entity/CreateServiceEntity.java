@@ -1,9 +1,8 @@
 package com.example.serviceplatform.Entity;
 
 
+import java.time.LocalDate;
 import java.util.UUID;
-
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -24,8 +23,8 @@ public class CreateServiceEntity {
     @GeneratedValue(strategy = GenerationType.UUID)
     public UUID id;
     public String name;
-    public String startTime;
-    public String endTime;
+    public LocalDate startDate;
+    public LocalDate endDate;
     public String interval;
     public Integer limitOfEachSlot;
     public Integer slotOpen;

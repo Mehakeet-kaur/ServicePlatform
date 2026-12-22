@@ -4,16 +4,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-
 import com.example.serviceplatform.Entity.ServiceEventOutbox;
 import com.example.serviceplatform.Service.ServiceEventOutboxService;
-
 import tools.jackson.databind.ObjectMapper;
 
 @Component

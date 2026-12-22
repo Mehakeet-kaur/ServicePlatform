@@ -31,8 +31,8 @@ public class NonVisibleEventEntity {
         String eventType;
         UUID serviceId;
         String name;
-        String startTime;
-        String endTime;
+        LocalDate startDate;
+        LocalDate endDate;
         String interval;
         Integer limitOfEachSlot;
         Integer slotOpen;

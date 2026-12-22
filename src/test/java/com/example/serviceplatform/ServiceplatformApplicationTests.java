@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -31,10 +32,11 @@ class ServiceplatformApplicationTests {
 		CreateServiceService service =
 				new CreateServiceService(repository, outboxRepository, new ObjectMapper());
 		CreateServiceRequest request = new CreateServiceRequest(
-				"Consultation", "09:00", "17:00", "30", 2, 1, 1);
+				"Consultation", LocalDate.of(2026, 10, 22), LocalDate.of(2026, 11, 20),
+				"30", 2, 1, 1);
 		UUID savedId = UUID.randomUUID();
 		CreateServiceEntity savedEntity = new CreateServiceEntity(
-				savedId, request.getName(), request.getStartTime(), request.getEndTime(),
+				savedId, request.getName(), request.getStartDate(), request.getEndDate(),
 				request.getInterval(), request.getLimitOfEachSlot(), request.getSlotOpen(),
 				request.getServiceVisible());
 		when(repository.save(any(CreateServiceEntity.class))).thenReturn(savedEntity);
@@ -45,8 +47,8 @@ class ServiceplatformApplicationTests {
 		verify(repository).save(entityCaptor.capture());
 		CreateServiceEntity savedRequest = entityCaptor.getValue();
 		assertEquals(request.getName(), savedRequest.getName());
-		assertEquals(request.getStartTime(), savedRequest.getStartTime());
-		assertEquals(request.getEndTime(), savedRequest.getEndTime());
+		assertEquals(request.getStartDate(), savedRequest.getStartDate());
+		assertEquals(request.getEndDate(), savedRequest.getEndDate());
 		assertEquals(request.getInterval(), savedRequest.getInterval());
 		assertEquals(request.getLimitOfEachSlot(), savedRequest.getLimitOfEachSlot());
 		assertEquals(request.getSlotOpen(), savedRequest.getSlotOpen());
@@ -63,10 +65,11 @@ class ServiceplatformApplicationTests {
 		CreateServiceService service =
 				new CreateServiceService(repository, outboxRepository, new ObjectMapper());
 		CreateServiceRequest request = new CreateServiceRequest(
-				"Consultation", "09:00", "17:00", "30", 2, 1, 1);
+				"Consultation", LocalDate.of(2026, 10, 22), LocalDate.of(2026, 11, 20),
+				"30", 2, 1, 1);
 		UUID savedId = UUID.randomUUID();
 		CreateServiceEntity savedEntity = new CreateServiceEntity(
-				savedId, request.getName(), request.getStartTime(), request.getEndTime(),
+				savedId, request.getName(), request.getStartDate(), request.getEndDate(),
 				request.getInterval(), request.getLimitOfEachSlot(), request.getSlotOpen(),
 				request.getServiceVisible());
 		when(repository.save(any(CreateServiceEntity.class))).thenReturn(savedEntity);
@@ -83,8 +86,8 @@ class ServiceplatformApplicationTests {
 			ServiceEvent payload =
 					new ObjectMapper().readValue(outboxEvent.getPayload(), ServiceEvent.class);
 			assertEquals(request.getName(), payload.name());
-			assertEquals(request.getStartTime(), payload.startTime());
-			assertEquals(request.getEndTime(), payload.endTime());
+			assertEquals(request.getStartDate(), payload.startDate());
+			assertEquals(request.getEndDate(), payload.endDate());
 			assertEquals(request.getInterval(), payload.interval());
 			assertEquals(request.getLimitOfEachSlot(), payload.limitOfEachSlot());
 			assertEquals(request.getSlotOpen(), payload.slotOpen());

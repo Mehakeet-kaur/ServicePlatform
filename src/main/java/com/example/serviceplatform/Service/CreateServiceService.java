@@ -34,7 +34,7 @@ public class CreateServiceService {
 
     @Transactional
     public CreateServiceResponse createService(CreateServiceRequest request) {
-        CreateServiceEntity entity = new CreateServiceEntity(null, request.getName(), request.getStartTime(), request.getEndTime(), request.getInterval(), request.getLimitOfEachSlot(), request.getSlotOpen(), request.getServiceVisible());
+        CreateServiceEntity entity = new CreateServiceEntity(null, request.getName(), request.getStartDate(), request.getEndDate(), request.getInterval(), request.getLimitOfEachSlot(), request.getSlotOpen(), request.getServiceVisible());
 
         CreateServiceEntity savedEntity = createServiceRepository.save(entity);
 
@@ -46,8 +46,8 @@ public class CreateServiceService {
                         "SERVICE_CREATED",
                         savedEntity.getId(),
                         savedEntity.getName(),
-                        savedEntity.getStartTime(),
-                        savedEntity.getEndTime(),
+                        savedEntity.getStartDate(),
+                        savedEntity.getEndDate(),
                         savedEntity.getInterval(),
                         savedEntity.getLimitOfEachSlot(),
                         savedEntity.getSlotOpen(),

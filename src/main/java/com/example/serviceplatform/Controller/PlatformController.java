@@ -4,8 +4,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.serviceplatform.DTO.CreateService.CreateServiceRequest;
 import com.example.serviceplatform.DTO.CreateService.CreateServiceResponse;
-import com.example.serviceplatform.Entity.CreateServiceEntity;
-import com.example.serviceplatform.Repository.CreateServiceRepository;
 import com.example.serviceplatform.Service.CreateServiceService;
 
 import org.springframework.web.bind.annotation.PostMapping;
